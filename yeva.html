@@ -62,54 +62,105 @@
 </tr>
 </table>
 
+<br>
+<!-- МИНИ-ИГРА ЕВЫ: ТЕТРИС ОБЪЕКТА 048 -->
+<table width="850" border="1" cellpadding="20" cellspacing="0" bgcolor="181a24">
+<tr>
+<td align="center">
+    <p style="font-size:18px;color:#ffffff;background-color:#b30000;font-family:arial;padding:8px;">
+        <b>&nbsp;🧱 ТЕТРИС ОБЪЕКТА 048 (ЕВА)&nbsp;</b>
+    </p>
+    <p style="font-size:16px;color:#F7D652;font-family:arial;">
+        Линий: <b id="yScore">0</b> &nbsp;|&nbsp; Рекорд: <b id="yBest">0</b>
+    </p>
+    <canvas id="yevaTetris" width="240" height="400" style="background:#0b0c10;border:3px solid #b30000;"></canvas>
+    <br><br>
+    <button type="button" onclick="yMove(-1)" style="padding:10px 18px;background:#b30000;color:#fff;font-weight:bold;border:1px solid #F7D652;cursor:pointer;">⬅️</button>
+    <button type="button" onclick="yRotate()" style="padding:10px 18px;background:#F7D652;color:#000;font-weight:bold;border:none;cursor:pointer;">🔄 ПОВОРОТ</button>
+    <button type="button" onclick="yMove(1)" style="padding:10px 18px;background:#b30000;color:#fff;font-weight:bold;border:1px solid #F7D652;cursor:pointer;">➡️</button>
+    <button type="button" onclick="yDrop()" style="padding:10px 18px;background:#b30000;color:#fff;font-weight:bold;border:1px solid #F7D652;cursor:pointer;">⬇️</button>
+    <br><br>
+    <button type="button" onclick="startYevaTetris()" style="padding:10px 24px;background:#F7D652;color:#000;font-weight:bold;border:none;cursor:pointer;">НАЧАТЬ ИГРУ</button>
+</td>
+</tr>
+</table>
+
 <script>
-var yevaLines = Number(localStorage.getItem("yevaTetrisLines")) || 0;
-var isYevaBusy = false;
-var yTxt = document.getElementById("yevaText");
+var ySound = new Audio("tetris.mp3"); // ТВОЙ ЗВУК ДЛЯ ЕВЫ
+var yc = document.getElementById("yevaTetris"), yctx = yc.getContext("2d");
+var yCols = 12, yRows = 20, ySz = 20, yBoard = [], yCur, yX, yY, yScore = 0, yTimer;
+var yBest = Number(localStorage.getItem("yevaTetrisBest")) || 0;
+document.getElementById("yBest").innerText = yBest;
 
-if (yevaLines >= 10) {
-    yTxt.style.color = "#F7D652";
-    yTxt.innerHTML = "🏆 Собрано линий: <b>" + yevaLines + "</b> — <i>Ева: *Молча кивает с абсолютно невозмутимым лицом и даёт тебе распятие-флешку* ✝️</i>";
-} else if (yevaLines > 0) {
-    yTxt.innerHTML = "Собрано линий в Тетрисе: <b>" + yevaLines + "</b> / 10";
+var yShapes = [
+    [[1,1,1,1]], [[1,1],[1,1]], [[0,1,0],[1,1,1]],
+    [[1,0,0],[1,1,1]], [[0,0,1],[1,1,1]], [[0,1,1],[1,1,0]], [[1,1,0],[0,1,1]]
+];
+var yColors = ["#ff3333","#F7D652","#bb6bd9","#39FF14","#ff66b2","#00e5ff","#ff8800"];
+
+function startYevaTetris() {
+    clearInterval(yTimer);
+    yBoard = Array.from({length: yRows}, () => Array(yCols).fill(0));
+    yScore = 0; document.getElementById("yScore").innerText = 0;
+    ySpawn();
+    yTimer = setInterval(yDrop, 450);
 }
 
-function playYevaTetris() {
-    if (isYevaBusy) return;
-    isYevaBusy = true;
+function ySpawn() {
+    var id = Math.floor(Math.random() * yShapes.length);
+    yCur = { m: yShapes[id], c: yColors[id] };
+    yX = Math.floor((yCols - yCur.m[0].length) / 2); yY = 0;
+    if (yCollide(yX, yY, yCur.m)) { clearInterval(yTimer); alert("Ева: *Покерфейс* Игра окончена. Линий: " + yScore); }
+}
 
-    var btn = document.getElementById("yevaBtn");
-    btn.disabled = true;
-    btn.style.backgroundColor = "#555555";
-    btn.innerHTML = "Падает кубик... 🟦";
+function yCollide(nx, ny, mat) {
+    for (var r = 0; r < mat.length; r++)
+        for (var c = 0; c < mat[r].length; c++)
+            if (mat[r][c] && (ny + r >= yRows || nx + c < 0 || nx + c >= yCols || yBoard[ny + r][nx + c])) return true;
+    return false;
+}
 
-    var yevaPhrases = [
-        "Ева: *Смотрит в экран с абсолютным покерфейсом* [ТЕТРИС!]",
-        "Ева: *Нори рядом кричит от восторга, а Ева даже не моргнула*",
-        "Ева: *Пьёт машинное масло из кружки, не отрываясь от игры*",
-        "Ева: *Скорость уровня повышена до максимума — лицо без эмоций*",
-        "Ева: *На экране визора загорелся символ [048]*"
-    ];
+function yMove(dir) { if (yCur && !yCollide(yX + dir, yY, yCur.m)) { yX += dir; yDraw(); } }
 
-    yevaLines++;
-    localStorage.setItem("yevaTetrisLines", yevaLines);
+function yRotate() {
+    if (!yCur) return;
+    var rot = yCur.m[0].map((_, i) => yCur.m.map(row => row[i]).reverse());
+    if (!yCollide(yX, yY, rot)) { yCur.m = rot; yDraw(); }
+}
 
-    if (yevaLines >= 10) {
-        yTxt.style.color = "#F7D652";
-        yTxt.innerHTML = "🏆 Собрано линий: <b>" + yevaLines + "</b> — <i>Ева: *Молча кивает с абсолютно невозмутимым лицом и даёт тебе распятие-флешку* ✝️</i>";
-    } else {
-        var line = yevaPhrases[Math.floor(Math.random() * yevaPhrases.length)];
-        yTxt.style.color = "#ffffff";
-        yTxt.innerHTML = "Собрано линий в Тетрисе: <b>" + yevaLines + "</b> / 10<br><i>" + line + "</i>";
+function yDrop() {
+    if (!yCur) return;
+    if (!yCollide(yX, yY + 1, yCur.m)) { yY++; }
+    else {
+        yCur.m.forEach((row, r) => row.forEach((v, c) => { if (v) yBoard[yY + r][yX + c] = yCur.c; }));
+        for (var r = yRows - 1; r >= 0; r--) {
+            if (yBoard[r].every(cell => cell !== 0)) {
+                yBoard.splice(r, 1); yBoard.unshift(Array(yCols).fill(0));
+                yScore++; r++;
+                ySound.currentTime = 0; ySound.play().catch(()=>{});
+                document.getElementById("yScore").innerText = yScore;
+                if (yScore > yBest) { yBest = yScore; localStorage.setItem("yevaTetrisBest", yBest); document.getElementById("yBest").innerText = yBest; }
+            }
+        }
+        ySpawn();
     }
-
-    setTimeout(function() {
-        isYevaBusy = false;
-        btn.disabled = false;
-        btn.style.backgroundColor = "#ff3333";
-        btn.innerHTML = "Опустить длинную палку 🧱";
-    }, 900);
+    yDraw();
 }
+
+function yDraw() {
+    yctx.fillStyle = "#0b0c10"; yctx.fillRect(0, 0, yc.width, yc.height);
+    yBoard.forEach((row, r) => row.forEach((c, col) => { if (c) { yctx.fillStyle = c; yctx.fillRect(col*ySz, r*ySz, ySz-1, ySz-1); } }));
+    if (yCur) yCur.m.forEach((row, r) => row.forEach((v, col) => { if (v) { yctx.fillStyle = yCur.c; yctx.fillRect((yX+col)*ySz, (yY+r)*ySz, ySz-1, ySz-1); } }));
+}
+
+document.addEventListener("keydown", function(e) {
+    if (!yCur) return;
+    if (e.key === "ArrowLeft") yMove(-1);
+    if (e.key === "ArrowRight") yMove(1);
+    if (e.key === "ArrowDown") yDrop();
+    if (e.key === "ArrowUp") { e.preventDefault(); yRotate(); }
+});
+yDraw();
 </script>
 
 
