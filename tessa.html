@@ -220,7 +220,7 @@ function nextSentinelRound() {
     document.getElementById("sStatusText").style.color = "#66ccff";
 
     var btn = document.getElementById("sActionBtn");
-    btn.innerText = "🕶️ НАДЕТЬ ОЧКИ / ЗАКРЫТЬ ВИЗОР";
+    btn.innerText = "✋ ЗАКРЫТЬ ВИЗОР РУКОЙ";
     btn.style.background = "linear-gradient(180deg, #ff3355, #b30024)";
 
     var delay = 1400 + Math.floor(Math.random() * 2600);
@@ -263,7 +263,7 @@ function handleVisorClick() {
 
         var visor = document.getElementById("sVisor");
         visor.className = "s-visor-screen";
-        document.getElementById("sEyes").innerText = "🕶️ 😎";
+        document.getElementById("sEyes").innerText = "✋";
         document.getElementById("sStatusText").innerText = "ОТБИТО ЗА " + ms + " МС! ГОТОВЬСЯ...";
         document.getElementById("sStatusText").style.color = "#39FF14";
 
