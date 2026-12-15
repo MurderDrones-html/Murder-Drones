@@ -82,12 +82,12 @@ function tapTeacher() {
 
 <script>
 var tSound = new Audio("solitaire.mp3");
-var suits = ["♠", "♥", "♣", "♦"];
-var vals = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
-var tDeck = [];
-var tWaste = [];
-var tCols = [[], [], [], [], [], [], []];
-var tFound =;
+var suits = new Array("♠", "♥", "♣", "♦");
+var vals = new Array("A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K");
+var tDeck = new Array();
+var tWaste = new Array();
+var tCols = new Array(new Array(), new Array(), new Array(), new Array(), new Array(), new Array(), new Array());
+var tFound = new Array(0, 0, 0, 0);
 var tDone = 0;
 
 function playCardSound() {
@@ -96,10 +96,10 @@ function playCardSound() {
 }
 
 function startTeacherSolitaire() {
-    tDeck = [];
-    tWaste = [];
-    tCols = [[], [], [], [], [], [], []];
-    tFound =;
+    tDeck = new Array();
+    tWaste = new Array();
+    tCols = new Array(new Array(), new Array(), new Array(), new Array(), new Array(), new Array(), new Array());
+    tFound = new Array(0, 0, 0, 0);
     tDone = 0;
 
     for (var s = 0; s < 4; s++) {
@@ -123,7 +123,7 @@ function drawFromDeck() {
         tWaste.push(tDeck.pop());
     } else {
         tDeck = tWaste.reverse();
-        tWaste = [];
+        tWaste = new Array();
     }
     renderSolitaire();
 }
@@ -177,6 +177,7 @@ function renderSolitaire() {
 
 startTeacherSolitaire();
 </script>
+
 
 <br><br>
 <div align="left"><a href="index.html"><p style="font-size:20px;color:#F7D652;font-family:arial;"><b>HOME</b></p></a></div>
