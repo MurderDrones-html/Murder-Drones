@@ -62,57 +62,241 @@
 </tr>
 </table>
 
-<script>
-var tessaFixes = Number(localStorage.getItem("tessaFixesCount")) || 0;
-var isTessaBusy = false;
-var tsTxt = document.getElementById("tessaText");
+<br>
+<!-- МИНИ-ИГРА: ГЛЯДЕЛКИ С СЕНТИНЕЛОМ (BOOTLOOP) -->
+<style>
+#sFlashWrap {
+    width: 100%;
+    max-width: 850px;
+    background: radial-gradient(circle at top, #1b0c2e 0%, #090612 100%);
+    border: 2px solid #ff3355;
+    box-shadow: 0 0 22px rgba(255, 51, 85, 0.25);
+    border-radius: 10px;
+    padding: 18px;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+    color: #f0e6ff;
+    user-select: none;
+}
+.s-header {
+    background: linear-gradient(90deg, #990022, #ff3355, #990022);
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 9px 12px;
+    border-radius: 6px;
+    text-align: center;
+}
+.s-btn {
+    background: linear-gradient(180deg, #ff3355, #b30024);
+    color: #fff;
+    border: 1px solid #ff99aa;
+    padding: 12px 24px;
+    font-weight: bold;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+}
+.s-btn:active { transform: scale(0.96); }
+#sTutorial {
+    background: rgba(16, 8, 28, 0.96);
+    border: 2px solid #ff3355;
+    border-radius: 8px;
+    padding: 18px;
+    text-align: left;
+    margin-top: 14px;
+}
+#sTutorial h3 { margin-top: 0; color: #ff6680; text-align: center; }
+#sTutorial li { margin-bottom: 9px; line-height: 1.4; font-size: 14px; }
+.s-visor-screen {
+    width: 100%;
+    max-width: 440px;
+    height: 220px;
+    margin: 14px auto;
+    border-radius: 8px;
+    border: 3px solid #553377;
+    background: #0a0c18;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.08s, box-shadow 0.08s;
+}
+.s-visor-flash {
+    background: #ff1a1a !important;
+    border-color: #ffffff !important;
+    box-shadow: 0 0 35px #ff1a1a, inset 0 0 25px #ffffff;
+}
+.s-visor-bsod {
+    background: #0033cc !important;
+    border-color: #6699ff !important;
+}
+.s-stats {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 10px 0;
+    font-size: 15px;
+}
+</style>
 
-if (tessaFixes >= 12) {
-    tsTxt.style.color = "#F7D652";
-    tsTxt.innerHTML = "⚙️ Починено дронов: <b>" + tessaFixes + "</b> — <i>Тесса: «Эн, Ви и Джей — мои лучшие друзья. Только держите Син подальше от подвала...»</i>";
-} else if (tessaFixes > 0) {
-    tsTxt.innerHTML = "Починено дронов со свалки: <b>" + tessaFixes + "</b> / 12";
+<table width="850" border="0" cellpadding="0" cellspacing="0" style="max-width:100%;">
+<tr>
+<td align="center">
+<div id="sFlashWrap">
+    <div class="s-header">🦖 ГЛЯДЕЛКИ С СЕНТИНЕЛОМ — ЗАЩИТА ОТ BOOTLOOP</div>
+
+    <div id="sTutorial">
+        <h3>🕶️ ИНСТРУКТАЖ: КАК НЕ СЛОВИТЬ СИНИЙ ЭКРАН</h3>
+        <ul>
+            <li><b>1. Смотри в глаза Сентинелу:</b> Пока его визор горит спокойным <b>синим светом</b> — просто жди и <b>не нажимай кнопку раньше времени</b> (иначе струсишь и проиграешь).</li>
+            <li><b>2. Вспышка Bootloop:</b> В случайный момент глаза Сентинела загорятся <b>ЯРКО-КРАСНЫМ</b> и запищит тревога!</li>
+            <li><b>3. Реакция решает всё:</b> У тебя есть меньше секунды, чтобы нажать <b>«🕶️ ЗАКРЫТЬ ВИЗОР / ОЧКИ»</b>. С каждым раундом динозаврик моргает всё быстрее!</li>
+        </ul>
+        <div align="center" style="margin-top:15px;">
+            <button type="button" class="s-btn" onclick="startSentinelGame()">▶ НАЧАТЬ ГЛЯДЕЛКИ</button>
+        </div>
+    </div>
+
+    <div id="sGameBox" style="display:none;">
+        <div class="s-stats">
+            <div>🔥 Раунд: <b id="sRound" style="color:#ff6680;">1</b></div>
+            <div>⚡ Реакция: <b id="sReactTime" style="color:#00e5ff;">---</b></div>
+            <div>🏆 Рекорд раундов: <b id="sBestRound" style="color:#F7D652;">0</b></div>
+        </div>
+
+        <div id="sVisor" class="s-visor-screen">
+            <div id="sEyes" style="font-size:54px;">🔵 🔵</div>
+            <div id="sStatusText" style="font-size:18px;font-weight:bold;margin-top:10px;color:#66ccff;">СЕНТИНЕЛ СМОТРИТ... ЖДИ!</div>
+        </div>
+
+        <button type="button" id="sActionBtn" class="s-btn" style="width:280px;font-size:17px;" onclick="handleVisorClick()">🕶️ НАДЕТЬ ОЧКИ / ЗАКРЫТЬ ВИЗОР</button>
+    </div>
+</div>
+</td>
+</tr>
+</table>
+<script>
+var sState = "idle"; // idle, waiting, flash, dead
+var sRound = 1;
+var sBestRound = Number(localStorage.getItem("sentinelBest")) || 0;
+var sWaitTimer = null;
+var sFailTimer = null;
+var sFlashStart = 0;
+
+document.getElementById("sBestRound").innerText = sBestRound;
+
+function sTone(freq, type, dur) {
+    try {
+        var ctx = new (window.AudioContext || window.webkitAudioContext)();
+        var osc = ctx.createOscillator();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur);
+    } catch (e) {}
 }
 
-function fixDroneTessa() {
-    if (isTessaBusy) return;
-    isTessaBusy = true;
+function startSentinelGame() {
+    document.getElementById("sTutorial").style.display = "none";
+    document.getElementById("sGameBox").style.display = "block";
+    sRound = 1;
+    document.getElementById("sReactTime").innerText = "---";
+    nextSentinelRound();
+}
 
-    var btn = document.getElementById("tessaBtn");
-    btn.disabled = true;
-    btn.style.backgroundColor = "#555555";
-    btn.style.color = "#cccccc";
-    btn.innerHTML = "Тесса паяет провода... ⚡";
+function nextSentinelRound() {
+    clearTimeout(sWaitTimer);
+    clearTimeout(sFailTimer);
+    sState = "waiting";
 
-    var tessaPhrases = [
-        "Тесса: «Ещё один спасённый бедолага со свалки! Держи бантик!»",
-        "Тесса: «Ох, надеюсь родители не увидят, что я снова тащу детали в комнату.»",
-        "Тесса: «Эн, принеси, пожалуйста, гаечный ключ на 10!»",
-        "Тесса: «Эта малышка Син немного странная, но ей просто нужен уход.»",
-        "Тесса: «Костюм астронавта JCJenson немного жмёт, зато защищает от радиации!»"
-    ];
+    document.getElementById("sRound").innerText = sRound;
+    var visor = document.getElementById("sVisor");
+    visor.className = "s-visor-screen";
+    document.getElementById("sEyes").innerText = "🔵 🔵";
+    document.getElementById("sStatusText").innerText = "СЕНТИНЕЛ ПРИЦЕЛИВАЕТСЯ... НЕ МОРГАЙ!";
+    document.getElementById("sStatusText").style.color = "#66ccff";
 
-    tessaFixes++;
-    localStorage.setItem("tessaFixesCount", tessaFixes);
+    var btn = document.getElementById("sActionBtn");
+    btn.innerText = "🕶️ НАДЕТЬ ОЧКИ / ЗАКРЫТЬ ВИЗОР";
+    btn.style.background = "linear-gradient(180deg, #ff3355, #b30024)";
 
-    if (tessaFixes >= 12) {
-        tsTxt.style.color = "#F7D652";
-        tsTxt.innerHTML = "⚙️ Починено дронов: <b>" + tessaFixes + "</b> — <i>Тесса: «Эн, Ви и Джей — мои лучшие друзья. Только держите Син подальше от подвала...»</i>";
-    } else {
-        var line = tessaPhrases[Math.floor(Math.random() * tessaPhrases.length)];
-        tsTxt.style.color = "#ffffff";
-        tsTxt.innerHTML = "Починено дронов со свалки: <b>" + tessaFixes + "</b> / 12<br><i>" + line + "</i>";
+    var delay = 1400 + Math.floor(Math.random() * 2600);
+    sWaitTimer = setTimeout(triggerBootloopFlash, delay);
+}
+
+function triggerBootloopFlash() {
+    sState = "flash";
+    sFlashStart = Date.now();
+    sTone(880, "square", 0.2);
+
+    var visor = document.getElementById("sVisor");
+    visor.className = "s-visor-screen s-visor-flash";
+    document.getElementById("sEyes").innerText = "🚨 🦖 🚨";
+    document.getElementById("sStatusText").innerText = "ВСПЫШКА BOOTLOOP! ЖМИ СЕЙЧАС!";
+    document.getElementById("sStatusText").style.color = "#ffffff";
+
+    // Окно реакции: в 1 раунде 950 мс, с каждым раундом быстрее (до 320 мс)
+    var limit = Math.max(320, 950 - (sRound - 1) * 55);
+    sFailTimer = setTimeout(function() {
+        if (sState === "flash") {
+            gameOverSentinel("СЛИШКОМ МЕДЛЕННО! СЕНТИНЕЛ ОСЛЕПИЛ ТЕБЯ ВСПЫШКОЙ.");
+        }
+    }, limit);
+}
+
+function handleVisorClick() {
+    if (sState === "waiting") {
+        clearTimeout(sWaitTimer);
+        gameOverSentinel("ФАЛЬСТАРТ! ТЫ ЗАКРЫЛ ГЛАЗА ДО ВСПЫШКИ.");
+        return;
     }
 
-    setTimeout(function() {
-        isTessaBusy = false;
-        btn.disabled = false;
-        btn.style.backgroundColor = "#F7D652";
-        btn.style.color = "#000000";
-        btn.innerHTML = "Закрутить гайку 🔧";
-    }, 1000);
+    if (sState === "flash") {
+        clearTimeout(sFailTimer);
+        sState = "idle";
+        var ms = Date.now() - sFlashStart;
+        document.getElementById("sReactTime").innerText = ms + " мс";
+        sTone(520, "triangle", 0.15);
+
+        var visor = document.getElementById("sVisor");
+        visor.className = "s-visor-screen";
+        document.getElementById("sEyes").innerText = "🕶️ 😎";
+        document.getElementById("sStatusText").innerText = "ОТБИТО ЗА " + ms + " МС! ГОТОВЬСЯ...";
+        document.getElementById("sStatusText").style.color = "#39FF14";
+
+        if (sRound > sBestRound) {
+            sBestRound = sRound;
+            localStorage.setItem("sentinelBest", sBestRound);
+            document.getElementById("sBestRound").innerText = sBestRound;
+        }
+        sRound++;
+        setTimeout(nextSentinelRound, 1100);
+        return;
+    }
+
+    if (sState === "dead") {
+        startSentinelGame();
+    }
+}
+
+function gameOverSentinel(reason) {
+    sState = "dead";
+    sTone(110, "sawtooth", 0.45);
+    var visor = document.getElementById("sVisor");
+    visor.className = "s-visor-screen s-visor-bsod";
+    document.getElementById("sEyes").innerText = "💀 BSOD 💀";
+    document.getElementById("sStatusText").innerText = reason;
+    document.getElementById("sStatusText").style.color = "#ffffff";
+
+    var btn = document.getElementById("sActionBtn");
+    btn.innerText = "🔄 ПЕРЕЗАГРУЗИТЬ СИСТЕМУ";
+    btn.style.background = "#0055ff";
 }
 </script>
+
 
 
 <br><br>
