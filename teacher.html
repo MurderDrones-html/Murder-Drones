@@ -81,62 +81,102 @@ function tapTeacher() {
 </table>
 
 <script>
-var tSound = new Audio("solitaire.mp3"); // ТВОЙ ЗВУК ДЛЯ УЧИТЕЛЯ
-var suits = ["♠","♥","♣","♦"], vals = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
-var tDeck = [], tWaste = [], tCols = [], tFound =, tDone = 0;
+var tSound = new Audio("solitaire.mp3");
+var suits = ["♠", "♥", "♣", "♦"];
+var vals = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+var tDeck = [];
+var tWaste = [];
+var tCols = [[], [], [], [], [], [], []];
+var tFound =;
+var tDone = 0;
+
+function playCardSound() {
+    tSound.currentTime = 0;
+    tSound.play().catch(function(){});
+}
 
 function startTeacherSolitaire() {
-    tDeck = []; tWaste = []; tCols = [[],[],[],[],[],[],[]]; tFound =; tDone = 0;
-    for (var s = 0; s < 4; s++) for (var v = 1; v <= 13; v++) tDeck.push({s: s, v: v});
-    tDeck.sort(() => Math.random() - 0.5);
-    for (var c = 0; c < 7; c++) for (var i = 0; i <= c; i++) tCols[c].push(tDeck.pop());
+    tDeck = [];
+    tWaste = [];
+    tCols = [[], [], [], [], [], [], []];
+    tFound =;
+    tDone = 0;
+
+    for (var s = 0; s < 4; s++) {
+        for (var v = 1; v <= 13; v++) {
+            tDeck.push({s: s, v: v});
+        }
+    }
+    tDeck.sort(function() { return Math.random() - 0.5; });
+
+    for (var c = 0; c < 7; c++) {
+        for (var i = 0; i <= c; i++) {
+            tCols[c].push(tDeck.pop());
+        }
+    }
     renderSolitaire();
 }
 
 function drawFromDeck() {
-    if (tDeck.length > 0) tWaste.push(tDeck.pop());
-    else { tDeck = tWaste.reverse(); tWaste = []; }
+    playCardSound();
+    if (tDeck.length > 0) {
+        tWaste.push(tDeck.pop());
+    } else {
+        tDeck = tWaste.reverse();
+        tWaste = [];
+    }
     renderSolitaire();
 }
 
 function tryMoveCard(source, colIdx) {
     var card = (source === "waste") ? tWaste[tWaste.length - 1] : tCols[colIdx][tCols[colIdx].length - 1];
     if (!card) return;
+
     if (tFound[card.s] === card.v - 1) {
         tFound[card.s]++;
-        if (source === "waste") tWaste.pop(); else tCols[colIdx].pop();
+        if (source === "waste") {
+            tWaste.pop();
+        } else {
+            tCols[colIdx].pop();
+        }
         tDone++;
-        tSound.currentTime = 0; tSound.play().catch(()=>{});
+        playCardSound();
         renderSolitaire();
-        if (tDone === 52) alert("Учитель: *Вздыхает* Пасьянс сошёлся. Всем пятёрки, идите домой.");
+        if (tDone === 52) {
+            alert("Учитель: *Вздыхает* Пасьянс сошёлся. Всем пятёрки, идите домой.");
+        }
     }
 }
 
 function cardHtml(c, onclick) {
     var color = (c.s === 1 || c.s === 3) ? "#ff4444" : "#111111";
-    return '<button type="button" onclick="' + onclick + '" style="width:58px;height:80px;margin:4px;background:#ffffff;color:' + color + ';font-size:18px;font-weight:bold;border:2px solid #F7D652;border-radius:6px;cursor:pointer;">' + vals[c.v-1] + suits[c.s] + '</button>';
+    return '<button type="button" onclick="' + onclick + '" style="width:58px;height:80px;margin:4px;background:#ffffff;color:' + color + ';font-size:18px;font-weight:bold;border:2px solid #F7D652;border-radius:6px;cursor:pointer;">' + vals[c.v - 1] + suits[c.s] + '</button>';
 }
 
 function renderSolitaire() {
     document.getElementById("tSolScore").innerText = tDone;
     var fHtml = "<b>Базы:</b> ";
     for (var s = 0; s < 4; s++) {
-        var label = tFound[s] === 0 ? suits[s] : vals[tFound[s]-1] + suits[s];
+        var label = tFound[s] === 0 ? suits[s] : vals[tFound[s] - 1] + suits[s];
         fHtml += '<span style="display:inline-block;width:54px;padding:10px 0;margin:4px;background:#0b0c10;color:#F7D652;border:2px dashed #793EA6;border-radius:6px;font-weight:bold;">' + label + '</span>';
     }
     document.getElementById("tFoundations").innerHTML = fHtml;
 
     var bHtml = '<button type="button" onclick="drawFromDeck()" style="width:65px;height:80px;margin:4px;background:#793EA6;color:#F7D652;font-weight:bold;border:2px solid #F7D652;border-radius:6px;cursor:pointer;">КОЛОДА<br>(' + tDeck.length + ')</button>';
-    if (tWaste.length > 0) bHtml += cardHtml(tWaste[tWaste.length - 1], "tryMoveCard('waste',0)");
+    if (tWaste.length > 0) {
+        bHtml += cardHtml(tWaste[tWaste.length - 1], "tryMoveCard('waste',0)");
+    }
     bHtml += "<br><br><b>Стопки (нажми на карту, чтобы отправить в базу):</b><br>";
     for (var c = 0; c < 7; c++) {
-        if (tCols[c].length > 0) bHtml += cardHtml(tCols[c][tCols[c].length - 1], "tryMoveCard('col'," + c + ")") + "<small style='color:#888'>(" + tCols[c].length + ")</small> ";
+        if (tCols[c].length > 0) {
+            bHtml += cardHtml(tCols[c][tCols[c].length - 1], "tryMoveCard('col'," + c + ")") + "<small style='color:#888'>(" + tCols[c].length + ")</small> ";
+        }
     }
     document.getElementById("tBoard").innerHTML = bHtml;
 }
+
 startTeacherSolitaire();
 </script>
-
 
 <br><br>
 <div align="left"><a href="index.html"><p style="font-size:20px;color:#F7D652;font-family:arial;"><b>HOME</b></p></a></div>
