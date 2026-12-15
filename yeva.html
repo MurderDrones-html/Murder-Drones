@@ -86,7 +86,11 @@
 </table>
 
 <script>
-var ySound = new Audio("tetris.mp3"); // ТВОЙ ЗВУК ДЛЯ ЕВЫ
+var yMusic = new Audio("tetris_music.mp3"); // ТВОЯ ФОНОВАЯ МУЗЫКА ДЛЯ ТЕТРИСА
+yMusic.loop = true; // Играет по кругу, пока идёт игра
+
+var yLineSound = new Audio("tetris.mp3"); // ЗВУК ПРИ СБОРЕ ЛИНИИ
+
 var yc = document.getElementById("yevaTetris"), yctx = yc.getContext("2d");
 var yCols = 12, yRows = 20, ySz = 20, yBoard = [], yCur, yX, yY, yScore = 0, yTimer;
 var yBest = Number(localStorage.getItem("yevaTetrisBest")) || 0;
@@ -100,7 +104,12 @@ var yColors = ["#ff3333","#F7D652","#bb6bd9","#39FF14","#ff66b2","#00e5ff","#ff8
 
 function startYevaTetris() {
     clearInterval(yTimer);
-    yBoard = Array.from({length: yRows}, () => Array(yCols).fill(0));
+    
+    // Включаем музыку при нажатии "НАЧАТЬ ИГРУ"!
+    yMusic.currentTime = 0;
+    yMusic.play().catch(function(){});
+
+    yBoard = Array.from({length: yRows}, function() { return Array(yCols).fill(0); });
     yScore = 0; document.getElementById("yScore").innerText = 0;
     ySpawn();
     yTimer = setInterval(yDrop, 450);
@@ -110,7 +119,11 @@ function ySpawn() {
     var id = Math.floor(Math.random() * yShapes.length);
     yCur = { m: yShapes[id], c: yColors[id] };
     yX = Math.floor((yCols - yCur.m[0].length) / 2); yY = 0;
-    if (yCollide(yX, yY, yCur.m)) { clearInterval(yTimer); alert("Ева: *Покерфейс* Игра окончена. Линий: " + yScore); }
+    if (yCollide(yX, yY, yCur.m)) {
+        clearInterval(yTimer);
+        yMusic.pause(); // Останавливаем музыку при проигрыше
+        alert("Ева: *Покерфейс* Игра окончена. Линий: " + yScore);
+    }
 }
 
 function yCollide(nx, ny, mat) {
@@ -124,7 +137,7 @@ function yMove(dir) { if (yCur && !yCollide(yX + dir, yY, yCur.m)) { yX += dir; 
 
 function yRotate() {
     if (!yCur) return;
-    var rot = yCur.m[0].map((_, i) => yCur.m.map(row => row[i]).reverse());
+    var rot = yCur.m[0].map(function(_, i) { return yCur.m.map(function(row) { return row[i]; }).reverse(); });
     if (!yCollide(yX, yY, rot)) { yCur.m = rot; yDraw(); }
 }
 
@@ -132,12 +145,12 @@ function yDrop() {
     if (!yCur) return;
     if (!yCollide(yX, yY + 1, yCur.m)) { yY++; }
     else {
-        yCur.m.forEach((row, r) => row.forEach((v, c) => { if (v) yBoard[yY + r][yX + c] = yCur.c; }));
+        yCur.m.forEach(function(row, r) { row.forEach(function(v, c) { if (v) yBoard[yY + r][yX + c] = yCur.c; }); });
         for (var r = yRows - 1; r >= 0; r--) {
-            if (yBoard[r].every(cell => cell !== 0)) {
+            if (yBoard[r].every(function(cell) { return cell !== 0; })) {
                 yBoard.splice(r, 1); yBoard.unshift(Array(yCols).fill(0));
                 yScore++; r++;
-                ySound.currentTime = 0; ySound.play().catch(()=>{});
+                yLineSound.currentTime = 0; yLineSound.play().catch(function(){});
                 document.getElementById("yScore").innerText = yScore;
                 if (yScore > yBest) { yBest = yScore; localStorage.setItem("yevaTetrisBest", yBest); document.getElementById("yBest").innerText = yBest; }
             }
@@ -149,8 +162,8 @@ function yDrop() {
 
 function yDraw() {
     yctx.fillStyle = "#0b0c10"; yctx.fillRect(0, 0, yc.width, yc.height);
-    yBoard.forEach((row, r) => row.forEach((c, col) => { if (c) { yctx.fillStyle = c; yctx.fillRect(col*ySz, r*ySz, ySz-1, ySz-1); } }));
-    if (yCur) yCur.m.forEach((row, r) => row.forEach((v, col) => { if (v) { yctx.fillStyle = yCur.c; yctx.fillRect((yX+col)*ySz, (yY+r)*ySz, ySz-1, ySz-1); } }));
+    yBoard.forEach(function(row, r) { row.forEach(function(c, col) { if (c) { yctx.fillStyle = c; yctx.fillRect(col*ySz, r*ySz, ySz-1, ySz-1); } }); });
+    if (yCur) yCur.m.forEach(function(row, r) { row.forEach(function(v, col) { if (v) { yctx.fillStyle = yCur.c; yctx.fillRect((yX+col)*ySz, (yY+r)*ySz, ySz-1, ySz-1); } }); });
 }
 
 document.addEventListener("keydown", function(e) {
@@ -162,6 +175,7 @@ document.addEventListener("keydown", function(e) {
 });
 yDraw();
 </script>
+
 
 
 <br><br>
