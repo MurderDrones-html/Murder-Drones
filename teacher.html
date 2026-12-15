@@ -59,35 +59,228 @@ function tapTeacher() {
 </tr>
 </table>
     <br>
-<!-- МИНИ-ИГРА УЧИТЕЛЯ: ПАСЬЯНС -->
-<table width="850" border="1" cellpadding="20" cellspacing="0" bgcolor="181a24">
+<br>
+<!-- МИНИ-ИГРА УЧИТЕЛЯ: ОРАНЖЕВЫЙ ПАСЬЯНС -->
+<style>
+#tSolWrap {
+    width: 100%;
+    max-width: 850px;
+    background: radial-gradient(circle at top, #2b1806 0%, #140b03 100%);
+    border: 2px solid #ff8c00;
+    box-shadow: 0 0 20px rgba(255, 140, 0, 0.25);
+    border-radius: 10px;
+    padding: 16px;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+    color: #ffe8cc;
+    position: relative;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.t-header {
+    background: linear-gradient(90deg, #cc5500, #ff8c00, #cc5500);
+    color: #110800;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 8px 12px;
+    border-radius: 6px;
+    text-align: center;
+}
+.t-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+    font-size: 14px;
+}
+.t-btn {
+    background: linear-gradient(180deg, #ff9900, #e66000);
+    color: #110800;
+    border: 1px solid #ffcc80;
+    padding: 7px 14px;
+    font-weight: bold;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.t-btn-dark {
+    background: #2b1806;
+    color: #ff9900;
+    border: 1px solid #ff8c00;
+}
+#tTutorialBox {
+    background: rgba(24, 13, 4, 0.96);
+    border: 2px solid #ff8c00;
+    border-radius: 8px;
+    padding: 18px;
+    text-align: left;
+    margin: 10px 0;
+}
+#tTutorialBox h3 {
+    margin-top: 0;
+    color: #ff9900;
+    text-align: center;
+    font-size: 18px;
+}
+#tTutorialBox li {
+    margin-bottom: 9px;
+    line-height: 1.4;
+    font-size: 14px;
+}
+.t-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 18px;
+    gap: 6px;
+}
+.t-deck-group, .t-found-group {
+    display: flex;
+    gap: 6px;
+}
+.t-cols-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    min-height: 290px;
+}
+.t-slot {
+    width: 68px;
+    height: 96px;
+    border: 2px dashed rgba(255, 140, 0, 0.45);
+    border-radius: 7px;
+    background: rgba(255, 140, 0, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 140, 0, 0.55);
+    font-size: 20px;
+    font-weight: bold;
+    position: relative;
+    box-sizing: border-box;
+}
+.t-col {
+    position: relative;
+    min-height: 280px;
+    border-radius: 7px;
+    background: rgba(255, 140, 0, 0.03);
+    border: 1px dashed rgba(255, 140, 0, 0.2);
+}
+.t-drop-hover {
+    border-color: #ffcc00 !important;
+    background: rgba(255, 165, 0, 0.25) !important;
+    box-shadow: 0 0 12px rgba(255, 165, 0, 0.6);
+}
+.t-card {
+    width: 68px;
+    height: 96px;
+    border-radius: 7px;
+    box-sizing: border-box;
+    position: relative;
+    box-shadow: 0 3px 7px rgba(0,0,0,0.75);
+}
+.t-card-face {
+    background: linear-gradient(145deg, #ffffff 0%, #fff3e0 100%);
+    border: 1.5px solid #ff9900;
+    cursor: grab;
+    touch-action: none;
+}
+.t-card-back {
+    background: repeating-linear-gradient(45deg, #ff7700, #ff7700 5px, #8a3600 5px, #8a3600 10px);
+    border: 2px solid #ffb84d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: bold;
+    font-size: 14px;
+    text-shadow: 0 1px 3px #000;
+}
+.t-red { color: #d92626; }
+.t-black { color: #1a120b; }
+.t-corner-top {
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    font-size: 13px;
+    font-weight: bold;
+}
+.t-corner-bot {
+    position: absolute;
+    bottom: 4px;
+    right: 6px;
+    font-size: 13px;
+    font-weight: bold;
+    transform: rotate(180deg);
+}
+.t-center-suit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 28px;
+}
+@media (max-width: 600px) {
+    .t-slot, .t-card { width: 43px; height: 64px; border-radius: 5px; }
+    .t-corner-top, .t-corner-bot { font-size: 10px; left: 3px; top: 3px; }
+    .t-corner-bot { right: 3px; bottom: 3px; left: auto; top: auto; }
+    .t-center-suit { font-size: 18px; }
+    .t-cols-row { gap: 3px; min-height: 230px; }
+    .t-deck-group, .t-found-group { gap: 3px; }
+}
+</style>
+<table width="850" border="0" cellpadding="0" cellspacing="0" style="max-width:100%;">
 <tr>
 <td align="center">
-    <p style="font-size:18px;color:#000000;background-color:#F7D652;font-family:arial;padding:8px;">
-        <b>&nbsp;🃏 ПАСЬЯНС УЧИТЕЛЯ (WINDOWS 98 EDITION)&nbsp;</b>
-    </p>
-    <p id="tSolInfo" style="font-size:15px;color:#cccccc;font-family:arial;">
-        Собирай карты по мастям от <b>Туза (A)</b> до <b>Короля (K)</b>. Собрано: <b id="tSolScore">0</b> / 52
-    </p>
+<div id="tSolWrap">
+    <div class="t-header">🃏 ПАСЬЯНС УЧИТЕЛЯ — OUTPOST 3 OS (ORANGE EDITION)</div>
 
-    <!-- БАЗЫ ПО МАСТЯМ -->
-    <div id="tFoundations" style="margin-bottom:15px;"></div>
-    <!-- КОЛОДА И ИГРОВЫЕ СТОПКИ -->
-    <div id="tBoard" style="margin-bottom:15px;"></div>
+    <div class="t-topbar">
+        <div>Собрано в базы: <b id="tSolScore" style="color:#ff9900;font-size:16px;">0</b> / 52</div>
+        <div>
+            <button type="button" class="t-btn t-btn-dark" onclick="toggleTutorial(true)">? ПРАВИЛА</button>
+            <button type="button" class="t-btn" onclick="startTeacherSolitaire()">🔄 РАЗДАТЬ ЗАНОВО</button>
+        </div>
+    </div>
 
-    <button type="button" onclick="startTeacherSolitaire()" style="padding:10px 24px;background:#F7D652;color:#000;font-weight:bold;border:none;cursor:pointer;">РАЗДАТЬ ЗАНОВО</button>
+    <div id="tTutorialBox">
+        <h3>📋 ИНСТРУКТАЖ УЧИТЕЛЯ: КАК ИГРАТЬ</h3>
+        <ul>
+            <li><b>1. Главная цель:</b> Собери все 52 карты в <b>4 верхние оранжевые базы (♠ ♥ ♣ ♦)</b> по возрастанию от <b>Туза (A)</b> до <b>Короля (K)</b>.</li>
+            <li><b>2. Нижние 7 стопок:</b> Клади карты друг на друга по убыванию, <b>чередуя цвет</b> (красную <b>6♥</b> на чёрную <b>7♠</b>, чёрного <b>J♣</b> на красную <b>Q♦</b>). На пустое место ставится только <b>Король (K)</b>.</li>
+            <li><b>3. Колода сверху слева:</b> Нажимай на оранжевую рубашку, чтобы открыть новые карты.</li>
+            <li><b>4. Управление (ПК и Телефон):</b> <b>Зажми карту мышкой или пальцем и перетащи</b> её в нужную стопку или базу. Либо просто быстро нажми на карту — она сама улетит на подходящее место!</li>
+        </ul>
+        <div align="center" style="margin-top:16px;">
+            <button type="button" class="t-btn" style="font-size:16px;padding:12px 28px;" onclick="closeTutorialAndPlay()">▶ ПОНЯЛ, НАЧАТЬ ПАСЬЯНС</button>
+        </div>
+    </div>
+
+    <div id="tGameArea" style="display:none;">
+        <div class="t-top-row">
+            <div class="t-deck-group">
+                <div id="tStockSlot" class="t-slot" onclick="drawFromDeck()" style="cursor:pointer;">↻</div>
+                <div id="tWasteSlot" class="t-slot"></div>
+            </div>
+            <div class="t-found-group" id="tFoundRow"></div>
+        </div>
+        <div class="t-cols-row" id="tColsRow"></div>
+    </div>
+</div>
 </td>
 </tr>
 </table>
-
 <script>
 var tSound = new Audio("solitaire.mp3");
 var suits = new Array("♠", "♥", "♣", "♦");
 var vals = new Array("A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K");
+var z = 0;
+
 var tDeck = new Array();
 var tWaste = new Array();
 var tCols = new Array(new Array(), new Array(), new Array(), new Array(), new Array(), new Array(), new Array());
-var tFound = new Array(0, 0, 0, 0);
+var tFound = new Array(new Array(), new Array(), new Array(), new Array());
 var tDone = 0;
 
 function playCardSound() {
@@ -95,23 +288,39 @@ function playCardSound() {
     tSound.play().catch(function(){});
 }
 
+function toggleTutorial(show) {
+    document.getElementById("tTutorialBox").style.display = show ? "block" : "none";
+    document.getElementById("tGameArea").style.display = show ? "none" : "block";
+}
+
+function closeTutorialAndPlay() {
+    playCardSound();
+    toggleTutorial(false);
+}
+
+function isRed(suitIdx) {
+    return suitIdx === 1 || suitIdx === 3;
+}
+
 function startTeacherSolitaire() {
     tDeck = new Array();
     tWaste = new Array();
     tCols = new Array(new Array(), new Array(), new Array(), new Array(), new Array(), new Array(), new Array());
-    tFound = new Array(0, 0, 0, 0);
+    tFound = new Array(new Array(), new Array(), new Array(), new Array());
     tDone = 0;
 
     for (var s = 0; s < 4; s++) {
         for (var v = 1; v <= 13; v++) {
-            tDeck.push({s: s, v: v});
+            tDeck.push({ s: s, v: v, faceUp: false });
         }
     }
     tDeck.sort(function() { return Math.random() - 0.5; });
 
     for (var c = 0; c < 7; c++) {
         for (var i = 0; i <= c; i++) {
-            tCols[c].push(tDeck.pop());
+            var card = tDeck.pop();
+            if (i === c) card.faceUp = true;
+            tCols[c].push(card);
         }
     }
     renderSolitaire();
@@ -120,59 +329,241 @@ function startTeacherSolitaire() {
 function drawFromDeck() {
     playCardSound();
     if (tDeck.length > 0) {
-        tWaste.push(tDeck.pop());
+        var c = tDeck.pop();
+        c.faceUp = true;
+        tWaste.push(c);
     } else {
-        tDeck = tWaste.reverse();
-        tWaste = new Array();
+        while (tWaste.length > 0) {
+            var w = tWaste.pop();
+            w.faceUp = false;
+            tDeck.push(w);
+        }
     }
     renderSolitaire();
 }
 
-function tryMoveCard(source, colIdx) {
-    var card = (source === "waste") ? tWaste[tWaste.length - 1] : tCols[colIdx][tCols[colIdx].length - 1];
-    if (!card) return;
+function canMoveToFoundation(card, fIdx) {
+    if (card.s !== fIdx) return false;
+    var pile = tFound[fIdx];
+    if (pile.length === 0) return card.v === 1;
+    return pile[pile.length - 1].v === card.v - 1;
+}
 
-    if (tFound[card.s] === card.v - 1) {
-        tFound[card.s]++;
-        if (source === "waste") {
-            tWaste.pop();
-        } else {
-            tCols[colIdx].pop();
-        }
-        tDone++;
-        playCardSound();
-        renderSolitaire();
-        if (tDone === 52) {
-            alert("Учитель: *Вздыхает* Пасьянс сошёлся. Всем пятёрки, идите домой.");
-        }
+function canMoveToColumn(card, cIdx) {
+    var col = tCols[cIdx];
+    if (col.length === 0) return card.v === 13;
+    var top = col[col.length - 1];
+    if (!top.faceUp) return false;
+    return (isRed(card.s) !== isRed(top.s)) && (card.v === top.v - 1);
+}
+
+function flipTopIfNeeded(cIdx) {
+    var col = tCols[cIdx];
+    if (col.length > 0 && !col[col.length - 1].faceUp) {
+        col[col.length - 1].faceUp = true;
     }
 }
 
-function cardHtml(c, onclick) {
-    var color = (c.s === 1 || c.s === 3) ? "#ff4444" : "#111111";
-    return '<button type="button" onclick="' + onclick + '" style="width:58px;height:80px;margin:4px;background:#ffffff;color:' + color + ';font-size:18px;font-weight:bold;border:2px solid #F7D652;border-radius:6px;cursor:pointer;">' + vals[c.v - 1] + suits[c.s] + '</button>';
+function executeMove(fromType, fromIdx, cardIdx, toType, toIdx) {
+    var movingCards = new Array();
+    if (fromType === "waste") {
+        movingCards.push(tWaste[tWaste.length - 1]);
+    } else if (fromType === "col") {
+        movingCards = tCols[fromIdx].slice(cardIdx);
+    }
+    if (movingCards.length === 0) return false;
+
+    if (toType === "found" && movingCards.length === 1) {
+        if (canMoveToFoundation(movingCards[z], toIdx)) {
+            if (fromType === "waste") tWaste.pop();
+            else { tCols[fromIdx].pop(); flipTopIfNeeded(fromIdx); }
+            tFound[toIdx].push(movingCards[z]);
+            tDone++;
+            playCardSound();
+            renderSolitaire();
+            if (tDone === 52) {
+                setTimeout(function() { alert("Учитель: Пасьянс сошёлся. Всем пятёрки, урок окончен."); }, 150);
+            }
+            return true;
+        }
+    } else if (toType === "col") {
+        if (fromType === "col" && fromIdx === toIdx) return false;
+        if (canMoveToColumn(movingCards[z], toIdx)) {
+            if (fromType === "waste") tWaste.pop();
+            else {
+                tCols[fromIdx].splice(cardIdx);
+                flipTopIfNeeded(fromIdx);
+            }
+            for (var i = 0; i < movingCards.length; i++) {
+                tCols[toIdx].push(movingCards[i]);
+            }
+            playCardSound();
+            renderSolitaire();
+            return true;
+        }
+    }
+    return false;
+}
+function autoMoveCard(fromType, fromIdx, cardIdx) {
+    var isTop = (fromType === "waste") || (cardIdx === tCols[fromIdx].length - 1);
+    var card = (fromType === "waste") ? tWaste[tWaste.length - 1] : tCols[fromIdx][cardIdx];
+    if (!card) return;
+
+    if (isTop) {
+        for (var f = 0; f < 4; f++) {
+            if (executeMove(fromType, fromIdx, cardIdx, "found", f)) return;
+        }
+    }
+    for (var c = 0; c < 7; c++) {
+        if (executeMove(fromType, fromIdx, cardIdx, "col", c)) return;
+    }
+}
+
+function makeCardEl(card, isFaceUp, fromType, fromIdx, cardIdx) {
+    var el = document.createElement("div");
+    el.className = "t-card " + (isFaceUp ? ("t-card-face " + (isRed(card.s) ? "t-red" : "t-black")) : "t-card-back");
+    if (!isFaceUp) return el;
+
+    var label = vals[card.v - 1] + suits[card.s];
+    el.innerHTML = '<div class="t-corner-top">' + label + '</div>' +
+                   '<div class="t-center-suit">' + suits[card.s] + '</div>' +
+                   '<div class="t-corner-bot">' + label + '</div>';
+
+    el.onpointerdown = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        startDrag(e, el, fromType, fromIdx, cardIdx);
+    };
+    return el;
+}
+
+function startDrag(e, sourceEl, fromType, fromIdx, cardIdx) {
+    var startX = e.clientX;
+    var startY = e.clientY;
+    var moved = false;
+    var rect = sourceEl.getBoundingClientRect();
+    var offsetX = startX - rect.left;
+    var offsetY = startY - rect.top;
+
+    var ghost = document.createElement("div");
+    ghost.style.position = "fixed";
+    ghost.style.left = rect.left + "px";
+    ghost.style.top = rect.top + "px";
+    ghost.style.zIndex = "9999";
+    ghost.style.pointerEvents = "none";
+    ghost.style.opacity = "0.92";
+
+    var stepY = window.innerWidth <= 600 ? 18 : 24;
+    var cardsToClone = (fromType === "waste") ? new Array(tWaste[tWaste.length - 1]) : tCols[fromIdx].slice(cardIdx);
+    for (var i = 0; i < cardsToClone.length; i++) {
+        var cEl = makeCardEl(cardsToClone[i], true, "", 0, 0);
+        cEl.style.position = "absolute";
+        cEl.style.top = (i * stepY) + "px";
+        cEl.style.left = "0px";
+        ghost.appendChild(cEl);
+    }
+
+    var activeDrop = null;
+
+    function onMove(ev) {
+        if (Math.abs(ev.clientX - startX) > 6 || Math.abs(ev.clientY - startY) > 6) {
+            if (!moved) { moved = true; document.body.appendChild(ghost); }
+        }
+        if (!moved) return;
+
+        ghost.style.left = (ev.clientX - offsetX) + "px";
+        ghost.style.top = (ev.clientY - offsetY) + "px";
+
+        if (activeDrop) { activeDrop.classList.remove("t-drop-hover"); activeDrop = null; }
+        var under = document.elementFromPoint(ev.clientX, ev.clientY);
+        if (under) {
+            var target = under.closest("[data-droptype]");
+            if (target) { activeDrop = target; activeDrop.classList.add("t-drop-hover"); }
+        }
+    }
+
+    function onUp(ev) {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        if (activeDrop) activeDrop.classList.remove("t-drop-hover");
+
+        if (!moved) { autoMoveCard(fromType, fromIdx, cardIdx); return; }
+        if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+
+        var under = document.elementFromPoint(ev.clientX, ev.clientY);
+        if (under) {
+            var target = under.closest("[data-droptype]");
+            if (target) {
+                var toType = target.getAttribute("data-droptype");
+                var toIdx = Number(target.getAttribute("data-dropidx"));
+                executeMove(fromType, fromIdx, cardIdx, toType, toIdx);
+            }
+        }
+    }
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
 }
 
 function renderSolitaire() {
     document.getElementById("tSolScore").innerText = tDone;
-    var fHtml = "<b>Базы:</b> ";
-    for (var s = 0; s < 4; s++) {
-        var label = tFound[s] === 0 ? suits[s] : vals[tFound[s] - 1] + suits[s];
-        fHtml += '<span style="display:inline-block;width:54px;padding:10px 0;margin:4px;background:#0b0c10;color:#F7D652;border:2px dashed #793EA6;border-radius:6px;font-weight:bold;">' + label + '</span>';
-    }
-    document.getElementById("tFoundations").innerHTML = fHtml;
 
-    var bHtml = '<button type="button" onclick="drawFromDeck()" style="width:65px;height:80px;margin:4px;background:#793EA6;color:#F7D652;font-weight:bold;border:2px solid #F7D652;border-radius:6px;cursor:pointer;">КОЛОДА<br>(' + tDeck.length + ')</button>';
+    var stockEl = document.getElementById("tStockSlot");
+    stockEl.innerHTML = "";
+    if (tDeck.length > 0) {
+        var back = makeCardEl(null, false);
+        back.innerText = tDeck.length;
+        stockEl.appendChild(back);
+    } else {
+        stockEl.innerHTML = "↻";
+    }
+
+    var wasteEl = document.getElementById("tWasteSlot");
+    wasteEl.innerHTML = "";
     if (tWaste.length > 0) {
-        bHtml += cardHtml(tWaste[tWaste.length - 1], "tryMoveCard('waste',0)");
+        wasteEl.appendChild(makeCardEl(tWaste[tWaste.length - 1], true, "waste", 0, tWaste.length - 1));
     }
-    bHtml += "<br><br><b>Стопки (нажми на карту, чтобы отправить в базу):</b><br>";
-    for (var c = 0; c < 7; c++) {
-        if (tCols[c].length > 0) {
-            bHtml += cardHtml(tCols[c][tCols[c].length - 1], "tryMoveCard('col'," + c + ")") + "<small style='color:#888'>(" + tCols[c].length + ")</small> ";
+
+    var foundRow = document.getElementById("tFoundRow");
+    foundRow.innerHTML = "";
+    for (var f = 0; f < 4; f++) {
+        var fSlot = document.createElement("div");
+        fSlot.className = "t-slot";
+        fSlot.setAttribute("data-droptype", "found");
+        fSlot.setAttribute("data-dropidx", f);
+        if (tFound[f].length === 0) {
+            fSlot.innerText = suits[f];
+        } else {
+            var topCard = tFound[f][tFound[f].length - 1];
+            var fCardEl = makeCardEl(topCard, true, "", 0, 0);
+            fCardEl.onpointerdown = null;
+            fCardEl.style.cursor = "default";
+            fSlot.appendChild(fCardEl);
         }
+        foundRow.appendChild(fSlot);
     }
-    document.getElementById("tBoard").innerHTML = bHtml;
+
+    var colsRow = document.getElementById("tColsRow");
+    colsRow.innerHTML = "";
+    var stepY = window.innerWidth <= 600 ? 18 : 24;
+
+    for (var c = 0; c < 7; c++) {
+        var colDiv = document.createElement("div");
+        colDiv.className = "t-col";
+        colDiv.setAttribute("data-droptype", "col");
+        colDiv.setAttribute("data-dropidx", c);
+
+        for (var i = 0; i < tCols[c].length; i++) {
+            var cardObj = tCols[c][i];
+            var cEl = makeCardEl(cardObj, cardObj.faceUp, "col", c, i);
+            cEl.style.position = "absolute";
+            cEl.style.top = (i * stepY) + "px";
+            cEl.style.left = "50%";
+            cEl.style.transform = "translateX(-50%)";
+            colDiv.appendChild(cEl);
+        }
+        colsRow.appendChild(colDiv);
+    }
 }
 
 startTeacherSolitaire();
